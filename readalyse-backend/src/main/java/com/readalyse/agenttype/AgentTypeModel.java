@@ -1,4 +1,4 @@
-package com.readalyse.agentType;
+package com.readalyse.agenttype;
 
 import lombok.Builder;
 import lombok.Data;

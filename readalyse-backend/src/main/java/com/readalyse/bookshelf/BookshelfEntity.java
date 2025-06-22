@@ -1,6 +1,6 @@
 package com.readalyse.bookshelf;
 
-import com.readalyse.entities.AuditedEntity;
+import com.readalyse.common.AuditedEntity;
 import jakarta.persistence.*;
 import lombok.*;
 

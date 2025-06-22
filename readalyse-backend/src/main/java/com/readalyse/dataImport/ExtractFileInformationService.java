@@ -7,16 +7,20 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.readalyse.agent.AgentEntity;
 import com.readalyse.agent.AgentRepository;
-import com.readalyse.agentType.AgentTypeEntity;
-import com.readalyse.agentType.AgentTypeRepository;
+import com.readalyse.agenttype.AgentTypeEntity;
+import com.readalyse.agenttype.AgentTypeRepository;
 import com.readalyse.book.BookEntity;
 import com.readalyse.book.BookRepository;
 import com.readalyse.bookshelf.BookshelfEntity;
 import com.readalyse.bookshelf.BookshelfRepository;
+import com.readalyse.enums.AnalysisStatusEnum;
+import com.readalyse.enums.BookTypeEnum;
 import com.readalyse.language.LanguageEntity;
 import com.readalyse.language.LanguageRepository;
 import com.readalyse.person.PersonEntity;
 import com.readalyse.person.PersonRepository;
+import com.readalyse.readabilityscores.ReadabilityScoresEntity;
+import com.readalyse.readabilityscores.ReadabilityScoresRepository;
 import com.readalyse.resource.ResourceEntity;
 import com.readalyse.subject.SubjectEntity;
 import com.readalyse.subject.SubjectRepository;
@@ -48,6 +52,7 @@ public class ExtractFileInformationService {
   private final AgentTypeRepository agentTypeRepository;
   private final AgentRepository agentRepository;
   private final BookRepository bookRepository;
+  private final ReadabilityScoresRepository readabilityScoresRepository;
 
   @Transactional
   public void extractFileInformation(Model model) {
@@ -61,16 +66,36 @@ public class ExtractFileInformationService {
         bookEntity.setLanguages(parseLanguages(solution));
         bookEntity.setBookshelves(parseBookshelves(solution));
         bookEntity.setSubjects(parseSubjects(solution));
-        bookEntity.setResources(parseResources(solution, bookEntity));
         bookEntity.setAgents(parseAgents(solution, bookEntity));
+
+        List<ResourceEntity> resourceEntities = parseResources(solution, bookEntity);
+        bookEntity.setResources(resourceEntities);
+        bookEntity.setType(getBookType(resourceEntities).toString());
         try {
           BookEntity saved = bookRepository.save(bookEntity);
+          checkAndSaveAnalysisStatus(saved.getId());
         } catch (Exception e) {
           logger.severe(
               "Failed to save book " + bookEntity.getId() + " with exception " + e.getMessage());
         }
       }
     }
+  }
+
+  private void checkAndSaveAnalysisStatus(Long bookId) {
+    if (readabilityScoresRepository.findByBookId(bookId).isEmpty()) {
+      ReadabilityScoresEntity readabilityScoresEntity = new ReadabilityScoresEntity();
+      readabilityScoresEntity.setBookId(bookId);
+      readabilityScoresEntity.setAnalysisStatus(AnalysisStatusEnum.PENDING.toString());
+    }
+  }
+
+  private BookTypeEnum getBookType(List<ResourceEntity> resourceEntities) {
+    boolean hasAudioResource =
+        resourceEntities.stream()
+            .anyMatch(resourceEntity -> resourceEntity.getType().contains("audio"));
+
+    return hasAudioResource ? BookTypeEnum.AUDIOBOOK : BookTypeEnum.TEXTBOOK;
   }
 
   private BookEntity parseBaseBookInformation(QuerySolution querySolution) {

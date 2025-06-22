@@ -1,12 +1,15 @@
-package com.readalyse.repositories;
+package com.readalyse.readabilityscores;
 
 import com.readalyse.book.BookEntity;
-import com.readalyse.entities.ReadabilityScoresEntity;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
 
+@Repository
 public interface ReadabilityScoresRepository extends JpaRepository<ReadabilityScoresEntity, Long> {
 
   @Query(
@@ -29,4 +32,6 @@ public interface ReadabilityScoresRepository extends JpaRepository<ReadabilitySc
       Double rixIndex);
 
   Optional<ReadabilityScoresEntity> findByBookId(Long id);
+
+  Page<ReadabilityScoresEntity> findByAnalysisStatus(String analysisStatus, Pageable pageable);
 }

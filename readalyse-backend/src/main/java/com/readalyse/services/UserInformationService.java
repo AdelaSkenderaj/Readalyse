@@ -13,7 +13,7 @@ import com.readalyse.model.ReadingStatus;
 import com.readalyse.repositories.ReadingStatusRepository;
 import com.readalyse.user.UserEntity;
 import com.readalyse.user.UserRepository;
-import com.readalyse.utility.Utility;
+import com.readalyse.utility.UserUtility;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -34,7 +34,7 @@ public class UserInformationService {
   private final UserRepository userRepository;
 
   public BookList getCurrentlyReadingBooksForUser(Pagination pageRequest) {
-    UserEntity user = Utility.getUser();
+    UserEntity user = UserUtility.getUser();
     List<BookEntity> books =
         readingStatusRepository
             .findByStatusAndUser(
@@ -54,7 +54,7 @@ public class UserInformationService {
   }
 
   public BookList getFavoriteBooksForUser(Pagination pageRequest) {
-    UserEntity user = Utility.getUser();
+    UserEntity user = UserUtility.getUser();
     List<BookEntity> books =
         bookRepository
             .findFavorites(
@@ -70,7 +70,7 @@ public class UserInformationService {
   }
 
   public BookList getWantToReadBooksForUser(Pagination pageRequest) {
-    UserEntity user = Utility.getUser();
+    UserEntity user = UserUtility.getUser();
     List<BookEntity> books =
         readingStatusRepository
             .findByStatusAndUser(
@@ -90,7 +90,7 @@ public class UserInformationService {
   }
 
   public BookList getFinishedReadingBooksForUser(Pagination pageRequest) {
-    UserEntity user = Utility.getUser();
+    UserEntity user = UserUtility.getUser();
     List<BookEntity> books =
         readingStatusRepository
             .findByStatusAndUser(
@@ -110,7 +110,7 @@ public class UserInformationService {
   }
 
   public ReadingStatus updateStatus(Long bookId, String status) {
-    UserEntity user = Utility.getUser();
+    UserEntity user = UserUtility.getUser();
     BookEntity book =
         bookRepository.findById(bookId).orElseThrow(() -> new RuntimeException("Book not found"));
     ReadingStatusEntity readingStatus = readingStatusRepository.findByBook(book).orElse(null);
@@ -125,7 +125,7 @@ public class UserInformationService {
   }
 
   public BookList updateFavorite(Long bookId) {
-    UserEntity user = Utility.getUser();
+    UserEntity user = UserUtility.getUser();
     BookEntity book =
         bookRepository.findById(bookId).orElseThrow(() -> new RuntimeException("Book not found"));
     List<BookEntity> favoriteBooks = bookRepository.findFavorites(user.getId());
@@ -140,7 +140,7 @@ public class UserInformationService {
   }
 
   public Boolean isFavoriteBook(Long bookId) {
-    UserEntity user = Utility.getUser();
+    UserEntity user = UserUtility.getUser();
     BookEntity book =
         bookRepository.findById(bookId).orElseThrow(() -> new RuntimeException("Book not found"));
 

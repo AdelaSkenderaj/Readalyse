@@ -1,4 +1,4 @@
-package com.readalyse.agentType;
+package com.readalyse.agenttype;
 
 import com.readalyse.model.AgentType;
 import org.mapstruct.Mapper;

@@ -1,6 +1,6 @@
 package com.readalyse.agent;
 
-import com.readalyse.agentType.AgentTypeModel;
+import com.readalyse.agenttype.AgentTypeModel;
 import com.readalyse.person.PersonModel;
 import lombok.Builder;
 import lombok.Data;

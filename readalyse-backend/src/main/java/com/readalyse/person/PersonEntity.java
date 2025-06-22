@@ -1,7 +1,7 @@
 package com.readalyse.person;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.readalyse.entities.AuditedEntity;
+import com.readalyse.common.AuditedEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;

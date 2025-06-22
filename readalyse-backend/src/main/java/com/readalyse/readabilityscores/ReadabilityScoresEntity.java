@@ -1,5 +1,6 @@
-package com.readalyse.entities;
+package com.readalyse.readabilityscores;
 
+import com.readalyse.common.AuditedEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -34,10 +35,13 @@ public class ReadabilityScoresEntity extends AuditedEntity {
 
   @Column(name = "FORCAST_INDEX")
   private Double forcastIndex;
-  //  private Double powersSumnerKearl;
+
   @Column(name = "LIX_INDEX")
   private Double lixIndex;
 
   @Column(name = "RIX_INDEX")
   private Double rixIndex;
+
+  @Column(name = "ANALYSIS_STATUS")
+  private String analysisStatus;
 }

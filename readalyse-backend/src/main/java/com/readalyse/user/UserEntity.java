@@ -1,7 +1,7 @@
 package com.readalyse.user;
 
 import com.readalyse.book.BookEntity;
-import com.readalyse.entities.AuditedEntity;
+import com.readalyse.common.AuditedEntity;
 import com.readalyse.enums.Role;
 import jakarta.persistence.*;
 import java.util.Collection;

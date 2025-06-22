@@ -5,7 +5,7 @@ import lombok.experimental.UtilityClass;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 @UtilityClass
-public class Utility {
+public class UserUtility {
 
   public UserEntity getUser() {
     return (UserEntity) SecurityContextHolder.getContext().getAuthentication().getPrincipal();

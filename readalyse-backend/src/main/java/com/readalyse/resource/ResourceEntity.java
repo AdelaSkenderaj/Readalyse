@@ -1,7 +1,7 @@
 package com.readalyse.resource;
 
 import com.readalyse.book.BookEntity;
-import com.readalyse.entities.AuditedEntity;
+import com.readalyse.common.AuditedEntity;
 import jakarta.persistence.*;
 import lombok.*;
 

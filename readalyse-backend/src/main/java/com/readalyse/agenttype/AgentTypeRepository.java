@@ -1,4 +1,4 @@
-package com.readalyse.agentType;
+package com.readalyse.agenttype;
 
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;

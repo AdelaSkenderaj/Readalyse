@@ -2,9 +2,9 @@ package com.readalyse.book;
 
 import com.readalyse.agent.AgentEntity;
 import com.readalyse.bookshelf.BookshelfEntity;
-import com.readalyse.entities.AuditedEntity;
-import com.readalyse.entities.ReadabilityScoresEntity;
+import com.readalyse.common.AuditedEntity;
 import com.readalyse.language.LanguageEntity;
+import com.readalyse.readabilityscores.ReadabilityScoresEntity;
 import com.readalyse.resource.ResourceEntity;
 import com.readalyse.subject.SubjectEntity;
 import jakarta.persistence.*;

@@ -5,13 +5,14 @@ import com.readalyse.book.BookMapper;
 import com.readalyse.book.BookRepository;
 import com.readalyse.bookshelf.BookshelfEntity;
 import com.readalyse.bookshelf.BookshelfRepository;
-import com.readalyse.entities.*;
 import com.readalyse.model.BookList;
 import com.readalyse.model.Pagination;
+import com.readalyse.readabilityscores.ReadabilityScoresEntity;
+import com.readalyse.readabilityscores.ReadabilityScoresRepository;
 import com.readalyse.repositories.*;
 import com.readalyse.user.UserEntity;
 import com.readalyse.user.UserRepository;
-import com.readalyse.utility.Utility;
+import com.readalyse.utility.UserUtility;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -37,7 +38,7 @@ public class DiscoverService {
 
   public BookList getRecommendedBooks(Pagination pageRequest) {
 
-    UserEntity user = Utility.getUser();
+    UserEntity user = UserUtility.getUser();
     List<BookEntity> preferredBooks = new ArrayList<>();
     List<BookEntity> readBooks = new ArrayList<>();
     readingStatusRepository
@@ -109,7 +110,7 @@ public class DiscoverService {
   private ReadabilityScoresEntity getAverageReadabilityScoreOfReadBooks(
       List<BookEntity> readBooks) {
     ReadabilityScoresEntity readabilityScores =
-        new ReadabilityScoresEntity(null, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        new ReadabilityScoresEntity(null, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, "PENDING");
 
     List<ReadabilityScoresEntity> readabilityScoresEntities = new ArrayList<>();
     readBooks.forEach(

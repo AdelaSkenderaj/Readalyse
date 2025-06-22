@@ -6,7 +6,7 @@ import com.readalyse.model.Pagination;
 import com.readalyse.model.Review;
 import com.readalyse.model.ReviewList;
 import com.readalyse.repositories.ReviewRepository;
-import com.readalyse.utility.Utility;
+import com.readalyse.utility.UserUtility;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,7 +22,7 @@ public class ReviewService {
   public ReviewEntity createReview(Review review) {
     ReviewEntity reviewEntity =
         ReviewEntity.builder()
-            .user(Utility.getUser())
+            .user(UserUtility.getUser())
             .comment(review.getComment())
             .rating(review.getRating())
             .bookId(review.getBookId())
@@ -38,7 +38,7 @@ public class ReviewService {
     Page<ReviewEntity> reviews =
         reviewRepository.findAllByBookIdAndUserNot(
             bookId,
-            Utility.getUser(),
+            UserUtility.getUser(),
             PageRequest.of(pageRequest.getPage(), pageRequest.getSize()));
 
     Pagination pagination =
@@ -58,6 +58,6 @@ public class ReviewService {
 
   public Review getReviewOfUser(Long bookId) {
     return reviewMapper.entityToModel(
-        reviewRepository.findByUserAndBookId(Utility.getUser(), bookId));
+        reviewRepository.findByUserAndBookId(UserUtility.getUser(), bookId));
   }
 }

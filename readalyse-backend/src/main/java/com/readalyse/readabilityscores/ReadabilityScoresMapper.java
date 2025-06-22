@@ -1,6 +1,5 @@
-package com.readalyse.mappers;
+package com.readalyse.readabilityscores;
 
-import com.readalyse.entities.ReadabilityScoresEntity;
 import com.readalyse.model.ReadabilityScores;
 import org.mapstruct.Mapper;
 

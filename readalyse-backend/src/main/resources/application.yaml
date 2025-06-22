@@ -51,6 +51,7 @@ projectGutenberg:
   url: ${PROJECT_GUTENBERG_URL:https://gutenberg.org/cache/epub/feeds/rdf-files.tar.bz2}
   temporaryDirectory: ${TEMP_DIR:temp_directory}
   temporaryFile: ${TEMP_FILE:temp_directory/temp_file.tar.bz2}
+  sentenceDetectionModel: ${SENTENCE_DETECTION_MODEL:readalyse-backend/src/main/resources/sentence_detection/en-sent.bin}
 
 
 

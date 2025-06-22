@@ -1,4 +1,4 @@
-package com.readalyse.entities;
+package com.readalyse.common;
 
 import jakarta.persistence.*;
 import java.util.Date;

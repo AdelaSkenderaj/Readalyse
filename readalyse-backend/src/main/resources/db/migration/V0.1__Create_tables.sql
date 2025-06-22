@@ -77,6 +77,7 @@ CREATE TABLE READABILITY_SCORES (
     FORCAST_INDEX float,
     LIX_INDEX float,
     RIX_INDEX float,
+    ANALYSIS_STATUS varchar(16),
     INSERT_TIME datetime not null,
     UPDATE_TIME datetime not null,
     primary key (BOOK_ID),

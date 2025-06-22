@@ -1,7 +1,7 @@
 package com.readalyse.agent;
 
-import com.readalyse.agentType.AgentTypeEntity;
-import com.readalyse.entities.AuditedEntity;
+import com.readalyse.agenttype.AgentTypeEntity;
+import com.readalyse.common.AuditedEntity;
 import com.readalyse.person.PersonEntity;
 import jakarta.persistence.*;
 import lombok.*;
