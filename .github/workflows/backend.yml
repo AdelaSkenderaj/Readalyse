@@ -1,10 +1,9 @@
 name: Backend
 
-# Runs on any pushed branch (step branches and master) when the backend or this workflow changes.
-# No pull_request trigger: branches are merged locally, so it would only duplicate runs.
+# Runs on every pushed branch when the backend, the API contract or this workflow changes.
 on:
   push:
-    paths: ["backend/**", ".github/workflows/backend.yml"]
+    paths: ["backend/**", "api/**", "!api/bruno/**", ".github/workflows/backend.yml"]
   workflow_dispatch:
 
 # A newer push to the same branch or PR cancels the run that is still going.

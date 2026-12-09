@@ -31,3 +31,6 @@ Thumbs.db
 
 # Local environment overrides (see deploy/.env.example)
 deploy/.env
+
+# Bruno dotenv secrets (api/bruno/.env), never committed
+api/bruno/.env
