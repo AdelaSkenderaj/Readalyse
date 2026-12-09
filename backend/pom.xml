@@ -27,6 +27,8 @@
         <java.version>25</java.version>
         <spring-modulith.version>2.2.0</spring-modulith.version>
         <fmt-maven-plugin.version>2.29</fmt-maven-plugin.version>
+        <!-- Only the app module is runnable; lets `mvnw -pl app -am spring-boot:run` skip the other modules. -->
+        <spring-boot.run.skip>true</spring-boot.run.skip>
     </properties>
 
     <dependencyManagement>

@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: readalyse
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/readalyse}
+    username: ${DB_USERNAME:readalyse}
+    password: ${DB_PASSWORD:readalyse}
+    hikari:
+      maximum-pool-size: 10

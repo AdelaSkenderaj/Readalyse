@@ -28,3 +28,6 @@ build/
 .DS_Store
 Thumbs.db
 
+
+# Local environment overrides (see deploy/.env.example)
+deploy/.env
