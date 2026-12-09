@@ -1,8 +1,0 @@
-post:
-  tags:
-    - Analyse
-  description: Trigger Readability Scores Calculation
-  operationId: triggerBulkTextBookAnalysis
-  responses:
-    "200":
-      description: Successful operation
