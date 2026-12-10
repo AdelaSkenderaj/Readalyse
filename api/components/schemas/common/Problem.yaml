@@ -1,0 +1,29 @@
+type: object
+description: RFC 9457 problem details.
+properties:
+  type:
+    type: string
+    format: uri
+    description: Stable URI that identifies the problem type.
+  title:
+    type: string
+  status:
+    type: integer
+  detail:
+    type: string
+  instance:
+    type: string
+    format: uri
+  errors:
+    type: array
+    description: For a validation error, each invalid value.
+    items:
+      type: object
+      required: [name, message]
+      properties:
+        name:
+          type: string
+          description: The parameter or field.
+        message:
+          type: string
+additionalProperties: true

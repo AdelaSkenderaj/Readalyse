@@ -1,9 +1,13 @@
 package com.readalyse.ingestion;
 
 import com.readalyse.ingestion.Download.Validators;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalInt;
 import org.jspecify.annotations.Nullable;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -34,20 +38,85 @@ class ImportRuns {
       int unchangedBooks,
       List<ImportFailure> failures) {}
 
-  record ImportFailure(int bookId, String message) {}
-
-  void start(long runId) {
+  /** Adds a running run, unless it exists already. */
+  void create(long runId) {
     jdbc.sql("INSERT INTO import_run (id, started_at) VALUES (?, now()) ON CONFLICT DO NOTHING")
         .param(runId)
         .update();
   }
 
-  /** The validators of the dump imported by the last completed run, if any. */
+  /** Marks the run as running, also when it runs again after a failure. */
+  void start(long runId) {
+    jdbc.sql(
+            """
+            INSERT INTO import_run (id, started_at) VALUES (?, now())
+            ON CONFLICT (id) DO UPDATE SET status = 'RUNNING', ended_at = NULL, error = NULL
+            """)
+        .param(runId)
+        .update();
+  }
+
+  void finish(long runId, ImportStatus status, @Nullable String error) {
+    jdbc.sql("UPDATE import_run SET status = ?, error = ?, ended_at = now() WHERE id = ?")
+        .params(status.name(), error, runId)
+        .update();
+  }
+
+  /** Marks every running run as failed. */
+  void failUnfinished(String error) {
+    jdbc.sql(
+            """
+            UPDATE import_run SET status = 'FAILED', error = ?, ended_at = now()
+            WHERE status = 'RUNNING'
+            """)
+        .param(error)
+        .update();
+  }
+
+  Optional<ImportRun> find(long runId) {
+    return jdbc.sql("SELECT * FROM import_run WHERE id = ?")
+        .param(runId)
+        .query(ImportRuns::run)
+        .optional();
+  }
+
+  /** At most {@code limit} runs, newest first, older than run {@code before} if given. */
+  List<ImportRun> list(int limit, @Nullable Long before) {
+    return jdbc.sql("SELECT * FROM import_run WHERE id < ? ORDER BY id DESC LIMIT ?")
+        .params(before == null ? Long.MAX_VALUE : before, limit)
+        .query(ImportRuns::run)
+        .list();
+  }
+
+  List<ImportFailure> failures(long runId) {
+    return jdbc.sql(
+            "SELECT book_id, message FROM import_failure WHERE run_id = ? ORDER BY book_id, message")
+        .param(runId)
+        .query((row, number) -> new ImportFailure(row.getInt(1), row.getString(2)))
+        .list();
+  }
+
+  private static ImportRun run(ResultSet row, int number) throws SQLException {
+    OffsetDateTime endedAt = row.getObject("ended_at", OffsetDateTime.class);
+    return new ImportRun(
+        row.getLong("id"),
+        ImportStatus.valueOf(row.getString("status")),
+        row.getObject("started_at", OffsetDateTime.class).toInstant(),
+        endedAt == null ? null : endedAt.toInstant(),
+        row.getInt("new_books"),
+        row.getInt("updated_books"),
+        row.getInt("unchanged_books"),
+        row.getInt("failed_books"),
+        row.getInt("withdrawn_books"),
+        row.getString("error"));
+  }
+
+  /** The validators of the dump imported by the last successful run, if any. */
   @Nullable Validators lastValidators() {
     return jdbc.sql(
             """
             SELECT etag, last_modified FROM import_run
-            WHERE completed_at IS NOT NULL ORDER BY id DESC LIMIT 1
+            WHERE status IN ('COMPLETED', 'UNCHANGED') ORDER BY id DESC LIMIT 1
             """)
         .query((row, number) -> new Validators(row.getString(1), row.getString(2)))
         .optional()
@@ -60,13 +129,9 @@ class ImportRuns {
         .update();
   }
 
-  /** Completes a run whose dump was unchanged; it keeps the validators for the next run. */
-  void completeUnchanged(long runId, @Nullable Validators validators) {
-    jdbc.sql(
-            """
-            UPDATE import_run SET completed_at = now(), etag = ?, last_modified = ?
-            WHERE id = ?
-            """)
+  /** Records that the run's dump was unchanged; the run keeps the validators for the next run. */
+  void recordUnchanged(long runId, @Nullable Validators validators) {
+    jdbc.sql("UPDATE import_run SET etag = ?, last_modified = ? WHERE id = ?")
         .params(
             validators == null ? null : validators.etag(),
             validators == null ? null : validators.lastModified(),
@@ -156,12 +221,12 @@ class ImportRuns {
         .single();
   }
 
-  /** The number of records of the last completed run that read a dump. */
+  /** The number of records of the last run that completed. */
   OptionalInt previousRecordCount(long runId) {
     return jdbc.sql(
             """
             SELECT new_books + updated_books + unchanged_books + failed_books FROM import_run
-            WHERE completed_at IS NOT NULL AND dump_key IS NOT NULL AND id <> ?
+            WHERE status = 'COMPLETED' AND id <> ?
             ORDER BY id DESC LIMIT 1
             """)
         .param(runId)
@@ -183,8 +248,8 @@ class ImportRuns {
         .toArray();
   }
 
-  void complete(long runId, int withdrawnBooks) {
-    jdbc.sql("UPDATE import_run SET completed_at = now(), withdrawn_books = ? WHERE id = ?")
+  void recordWithdrawn(long runId, int withdrawnBooks) {
+    jdbc.sql("UPDATE import_run SET withdrawn_books = ? WHERE id = ?")
         .params(withdrawnBooks, runId)
         .update();
   }

@@ -1,0 +1,11 @@
+type: object
+required: [items]
+properties:
+  items:
+    type: array
+    maxItems: 100
+    items:
+      $ref: ImportRun.yaml
+  nextCursor:
+    type: string
+    description: Pass as `cursor` to get the next page. Missing on the last page.

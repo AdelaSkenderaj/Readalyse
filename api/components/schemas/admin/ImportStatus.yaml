@@ -1,0 +1,6 @@
+type: string
+enum: [RUNNING, COMPLETED, UNCHANGED, FAILED]
+description: >-
+  RUNNING: the run has not ended yet. COMPLETED: the catalog was updated from a new dump. UNCHANGED: Gutenberg's
+  catalog had not changed since the last import, so there was nothing to do. FAILED: the run stopped before the
+  end, see `error`; the next run imports what this one did not.

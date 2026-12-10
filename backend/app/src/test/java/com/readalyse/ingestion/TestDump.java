@@ -10,12 +10,12 @@ import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorOutputStream;
 
 /** Builds a catalog dump in Gutenberg's layout: a bzip2-compressed tar of RDF documents. */
-final class TestDump {
+public final class TestDump {
 
   private final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
   private final TarArchiveOutputStream tar;
 
-  TestDump() {
+  public TestDump() {
     try {
       tar = new TarArchiveOutputStream(new BZip2CompressorOutputStream(bytes));
     } catch (IOException e) {
@@ -24,7 +24,7 @@ final class TestDump {
   }
 
   /** Books {@code first} to {@code last}, each titled "Book n" with n downloads. */
-  TestDump books(int first, int last) {
+  public TestDump books(int first, int last) {
     for (int id = first; id <= last; id++) {
       book(id, "Book " + id, id);
     }
@@ -55,7 +55,7 @@ final class TestDump {
     return add(entry, new byte[0]);
   }
 
-  byte[] build() {
+  public byte[] build() {
     try {
       tar.close();
     } catch (IOException e) {

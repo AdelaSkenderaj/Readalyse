@@ -1,0 +1,8 @@
+type: object
+required: [bookId, message]
+properties:
+  bookId:
+    type: integer
+    format: int32
+  message:
+    type: string

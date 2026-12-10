@@ -1,0 +1,12 @@
+info:
+  name: Start import
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/admin/imports"
+
+docs: |-
+  Starts an import of Gutenberg's catalog in the background (202, with the run's URL in `Location`).
+  409 while another import is running.

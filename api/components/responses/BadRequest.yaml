@@ -1,0 +1,5 @@
+description: The request is invalid (validation errors are listed in the problem details).
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/common/Problem.yaml

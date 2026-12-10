@@ -1,3 +1,7 @@
+server:
+  # Only this machine can reach the API until the admin endpoints require a login.
+  address: ${SERVER_ADDRESS:127.0.0.1}
+
 spring:
   application:
     name: readalyse
@@ -12,9 +16,9 @@ spring:
       maximum-pool-size: 10
       data-source-properties:
         reWriteBatchedInserts: true
-  mvc:
-    problemdetails:
-      enabled: true
+  jackson:
+    # Absent values are left out of responses rather than sent as null.
+    default-property-inclusion: non_null
   batch:
     job:
       # Jobs are started by the application, never at startup.
@@ -27,6 +31,8 @@ readalyse:
     connect-timeout: 10s
     read-timeout: 60s
   import:
+    # Sunday 03:00, server time. "-" turns the scheduled import off.
+    schedule: "0 0 3 * * SUN"
     chunk-size: 500
     max-entry-size: 8MB
     kept-dumps: 4

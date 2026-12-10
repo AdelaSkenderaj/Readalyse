@@ -1,0 +1,49 @@
+get:
+  tags: [Admin]
+  operationId: listImports
+  summary: List import runs, newest first
+  parameters:
+    - name: limit
+      in: query
+      description: The most runs to return.
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 100
+        default: 20
+    - name: cursor
+      in: query
+      description: Where to continue, from the previous page's `nextCursor`.
+      schema:
+        type: string
+        pattern: "^[1-9][0-9]{0,17}$"
+  responses:
+    "200":
+      description: A page of import runs.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/admin/ImportRunPage.yaml
+    "400":
+      $ref: ../../components/responses/BadRequest.yaml
+post:
+  tags: [Admin]
+  operationId: startImport
+  summary: Start an import of Gutenberg's catalog
+  description: The import runs in the background; its progress is at the URL in `Location`.
+  responses:
+    "202":
+      description: The import has started.
+      headers:
+        Location:
+          description: The URL of the new run.
+          schema:
+            type: string
+            format: uri
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/admin/ImportRun.yaml
+    "409":
+      $ref: ../../components/responses/Conflict.yaml

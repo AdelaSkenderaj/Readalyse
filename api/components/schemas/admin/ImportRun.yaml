@@ -1,0 +1,38 @@
+type: object
+required: [id, status, startedAt, newBooks, updatedBooks, unchangedBooks, failedBooks, withdrawnBooks]
+properties:
+  id:
+    type: integer
+    format: int64
+  status:
+    $ref: ImportStatus.yaml
+  startedAt:
+    type: string
+    format: date-time
+  endedAt:
+    type: string
+    format: date-time
+    description: Missing while the run is running.
+  newBooks:
+    type: integer
+    format: int32
+    description: Books added to the catalog.
+  updatedBooks:
+    type: integer
+    format: int32
+    description: Books whose record had changed.
+  unchangedBooks:
+    type: integer
+    format: int32
+    description: Books whose record had not changed; only their download counts are updated.
+  failedBooks:
+    type: integer
+    format: int32
+    description: Records that could not be imported.
+  withdrawnBooks:
+    type: integer
+    format: int32
+    description: Books no longer in Gutenberg's catalog. They stay in the catalog, marked as withdrawn.
+  error:
+    type: string
+    description: Why the run failed.

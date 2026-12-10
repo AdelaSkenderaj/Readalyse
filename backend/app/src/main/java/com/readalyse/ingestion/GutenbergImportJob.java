@@ -12,23 +12,31 @@ import org.springframework.batch.core.step.StepExecution;
 import org.springframework.batch.core.step.builder.StepBuilder;
 import org.springframework.batch.infrastructure.support.transaction.ResourcelessTransactionManager;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.batch.autoconfigure.BatchTaskExecutor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.task.SimpleAsyncTaskExecutor;
+import org.springframework.core.task.TaskExecutor;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * The weekly Gutenberg import: download the catalog dump (the run ends here when it is unchanged),
- * import its records in chunks, then withdraw the books it no longer contains. A failed run
- * restarts after its last committed chunk.
+ * import its records in chunks, then withdraw the books it no longer contains. A failed run can be
+ * restarted from its last committed chunk.
  */
 @Configuration(proxyBeanMethods = false)
 class GutenbergImportJob {
 
   @Bean
   Job gutenbergImport(
-      JobRepository jobs, Step downloadDump, Step importRecords, Step withdrawMissingBooks) {
+      JobRepository jobs,
+      ImportListener listener,
+      Step downloadDump,
+      Step importRecords,
+      Step withdrawMissingBooks) {
     return new JobBuilder("gutenbergImport", jobs)
         .incrementer(new RunIdIncrementer())
+        .listener(listener)
         .start(downloadDump)
         .on(DownloadTasklet.NOT_MODIFIED.getExitCode())
         .end(DownloadTasklet.NOT_MODIFIED.getExitCode())
@@ -38,6 +46,15 @@ class GutenbergImportJob {
         .next(withdrawMissingBooks)
         .end()
         .build();
+  }
+
+  /** Jobs run in the background: starting one returns as soon as its run exists. */
+  @Bean(defaultCandidate = false)
+  @BatchTaskExecutor
+  TaskExecutor batchTaskExecutor() {
+    var executor = new SimpleAsyncTaskExecutor("batch-");
+    executor.setVirtualThreads(true);
+    return executor;
   }
 
   /** Runs outside a database transaction: a download can take minutes. */

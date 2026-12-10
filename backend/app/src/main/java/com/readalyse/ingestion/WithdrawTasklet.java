@@ -38,7 +38,7 @@ class WithdrawTasklet implements Tasklet {
               .formatted(records, previous.getAsInt()));
     }
     int withdrawn = catalog.setWithdrawn(runs.booksNotSeenIn(runId));
-    runs.complete(runId, withdrawn);
+    runs.recordWithdrawn(runId, withdrawn);
     return RepeatStatus.FINISHED;
   }
 }

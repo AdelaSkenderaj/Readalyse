@@ -4,8 +4,10 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.readalyse.FakeGutenberg.GutenbergServer;
+import com.readalyse.ImportWaiter;
 import com.readalyse.IntegrationTest;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -14,10 +16,13 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.batch.core.BatchStatus;
-import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.JobInstance;
+import org.springframework.batch.core.job.parameters.JobParameters;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.batch.core.launch.JobOperator;
-import org.springframework.batch.core.step.StepExecution;
+import org.springframework.batch.core.repository.JobRepository;
+import org.springframework.batch.infrastructure.item.ExecutionContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -25,8 +30,10 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 @IntegrationTest
 class GutenbergImportJobTest {
 
+  @Autowired GutenbergImports imports;
+  @Autowired ImportWaiter waiter;
   @Autowired JobOperator jobs;
-  @Autowired Job gutenbergImport;
+  @Autowired JobRepository jobRepository;
   @Autowired JdbcClient jdbc;
   @Autowired GutenbergServer gutenberg;
 
@@ -48,9 +55,10 @@ class GutenbergImportJobTest {
   void importsEveryBookOfTheDump() throws Exception {
     gutenberg.serve(new TestDump().books(1, 25).build(), "\"v1\"");
 
-    JobExecution run = runImport();
+    ImportRun run = runImport();
 
-    assertThat(run.getStatus()).isEqualTo(BatchStatus.COMPLETED);
+    assertThat(run.status()).isEqualTo(ImportStatus.COMPLETED);
+    assertThat(run.endedAt()).isNotNull();
     assertThat(report(run)).isEqualTo(new Report(25, 0, 0, 0, 0));
     assertThat(jdbc.sql("SELECT count(*) FROM book_contribution").query(Integer.class).single())
         .isEqualTo(25);
@@ -64,7 +72,7 @@ class GutenbergImportJobTest {
     List<String> rowVersions = rowVersions();
 
     gutenberg.serve(new TestDump().books(1, 25).build(), "\"v2\"");
-    JobExecution run = runImport();
+    ImportRun run = runImport();
 
     assertThat(report(run)).isEqualTo(new Report(0, 0, 25, 0, 0));
     assertThat(rowVersions()).isEqualTo(rowVersions);
@@ -83,7 +91,7 @@ class GutenbergImportJobTest {
             .books(5, 25)
             .build(),
         "\"v2\"");
-    JobExecution run = runImport();
+    ImportRun run = runImport();
 
     assertThat(report(run)).isEqualTo(new Report(0, 1, 24, 0, 0));
     assertThat(title(3)).isEqualTo("Book 3, revised");
@@ -97,9 +105,9 @@ class GutenbergImportJobTest {
     runImport();
 
     gutenberg.serve(new TestDump().books(1, 4).books(6, 25).build(), "\"v2\"");
-    JobExecution withdrawal = runImport();
+    ImportRun withdrawal = runImport();
 
-    assertThat(report(withdrawal).withdrawn()).isEqualTo(1);
+    assertThat(withdrawal.withdrawnBooks()).isEqualTo(1);
     assertThat(withdrawnBooks()).containsExactly(5);
 
     gutenberg.serve(new TestDump().books(1, 25).build(), "\"v3\"");
@@ -113,13 +121,10 @@ class GutenbergImportJobTest {
     gutenberg.serve(new TestDump().books(1, 25).build(), "\"v1\"");
     runImport();
 
-    JobExecution run = runImport();
+    ImportRun run = runImport();
 
-    assertThat(run.getStatus()).isEqualTo(BatchStatus.COMPLETED);
-    assertThat(run.getExitStatus().getExitCode()).isEqualTo("NOT_MODIFIED");
-    assertThat(run.getStepExecutions())
-        .extracting(StepExecution::getStepName)
-        .containsExactly("downloadDump");
+    assertThat(run.status()).isEqualTo(ImportStatus.UNCHANGED);
+    assertThat(report(run)).isEqualTo(new Report(0, 0, 0, 0, 0));
     assertThat(dumpKey(run)).isNull();
   }
 
@@ -138,19 +143,16 @@ class GutenbergImportJobTest {
             .build(),
         "\"v1\"");
 
-    JobExecution run = runImport();
+    ImportRun run = runImport();
 
-    assertThat(run.getStatus()).isEqualTo(BatchStatus.COMPLETED);
+    assertThat(run.status()).isEqualTo(ImportStatus.COMPLETED);
     assertThat(report(run)).isEqualTo(new Report(5, 0, 0, 4, 0));
-    assertThat(
-            jdbc.sql("SELECT book_id, message FROM import_failure ORDER BY book_id")
-                .query((row, number) -> row.getInt(1) + ": " + row.getString(2))
-                .list())
+    assertThat(imports.failures(run.id()))
         .satisfiesExactly(
-            failure -> assertThat(failure).startsWith("6: ").contains("describes book 7"),
-            failure -> assertThat(failure).startsWith("8: ").contains("document"),
-            failure -> assertThat(failure).startsWith("9: ").contains("larger than 65536 bytes"),
-            failure -> assertThat(failure).startsWith("10: ").contains("smallint"));
+            failure -> assertFailure(failure, 6, "describes book 7"),
+            failure -> assertFailure(failure, 8, "document"),
+            failure -> assertFailure(failure, 9, "larger than 65536 bytes"),
+            failure -> assertFailure(failure, 10, "smallint"));
   }
 
   @Test
@@ -169,23 +171,49 @@ class GutenbergImportJobTest {
             "CREATE TRIGGER reject_book_15 BEFORE INSERT ON book"
                 + " FOR EACH ROW EXECUTE FUNCTION reject_book_15()")
         .update();
-    JobExecution failed;
+    ImportRun failed;
     try {
       failed = runImport();
     } finally {
       jdbc.sql("DROP TRIGGER reject_book_15 ON book").update();
       jdbc.sql("DROP FUNCTION reject_book_15").update();
     }
-    assertThat(failed.getStatus()).isEqualTo(BatchStatus.FAILED);
+    assertThat(failed.status()).isEqualTo(ImportStatus.FAILED);
+    assertThat(failed.error()).contains("database unavailable");
+    JobInstance instance = jobRepository.getJobInstance(failed.id());
 
-    JobExecution restarted = jobs.restart(failed);
+    jobs.restart(Objects.requireNonNull(jobRepository.getLastJobExecution(instance)));
+    ImportRun restarted = waiter.awaitEnd(failed.id());
 
-    assertThat(restarted.getStatus()).isEqualTo(BatchStatus.COMPLETED);
+    assertThat(restarted.status()).isEqualTo(ImportStatus.COMPLETED);
+    assertThat(restarted.error()).isNull();
     assertThat(report(restarted)).isEqualTo(new Report(25, 0, 0, 0, 0));
-    assertThat(restarted.getStepExecutions())
-        .filteredOn(step -> step.getStepName().equals("importRecords"))
-        .extracting(StepExecution::getReadCount)
-        .containsExactly(15L);
+    assertThat(jobRepository.getLastStepExecution(instance, "importRecords").getReadCount())
+        .isEqualTo(15);
+  }
+
+  @Test
+  void failsARunThatTheApplicationLeftUnfinished() throws Exception {
+    JobParameters parameters = new JobParametersBuilder().addLong("run.id", 100L).toJobParameters();
+    JobInstance instance = jobRepository.createJobInstance("gutenbergImport", parameters);
+    JobExecution interrupted =
+        jobRepository.createJobExecution(instance, parameters, new ExecutionContext());
+    interrupted.setStatus(BatchStatus.STARTED);
+    interrupted.setStartTime(LocalDateTime.now());
+    jobRepository.update(interrupted);
+    jdbc.sql("INSERT INTO import_run (id, started_at) VALUES (?, now())")
+        .param(instance.getId())
+        .update();
+    gutenberg.serve(new TestDump().books(1, 5).build(), "\"v1\"");
+
+    ImportRun next = runImport();
+
+    assertThat(next.status()).isEqualTo(ImportStatus.COMPLETED);
+    assertThat(imports.find(instance.getId()).orElseThrow())
+        .extracting(ImportRun::status, ImportRun::error)
+        .containsExactly(ImportStatus.FAILED, "The application stopped before the import ended.");
+    assertThat(jobRepository.getJobExecution(interrupted.getId()).getStatus())
+        .isEqualTo(BatchStatus.FAILED);
   }
 
   @Test
@@ -194,9 +222,10 @@ class GutenbergImportJobTest {
     runImport();
 
     gutenberg.serve(new TestDump().books(1, 20).build(), "\"v2\"");
-    JobExecution run = runImport();
+    ImportRun run = runImport();
 
-    assertThat(run.getStatus()).isEqualTo(BatchStatus.FAILED);
+    assertThat(run.status()).isEqualTo(ImportStatus.FAILED);
+    assertThat(run.error()).startsWith("The dump has 20 records, the previous one had 25.");
     assertThat(withdrawnBooks()).isEmpty();
   }
 
@@ -205,9 +234,9 @@ class GutenbergImportJobTest {
     gutenberg.serve(new TestDump().books(1, 5).build(), "\"v1\"");
     gutenberg.failNext(1);
 
-    JobExecution run = runImport();
+    ImportRun run = runImport();
 
-    assertThat(run.getStatus()).isEqualTo(BatchStatus.COMPLETED);
+    assertThat(run.status()).isEqualTo(ImportStatus.COMPLETED);
     assertThat(gutenberg.requests()).isEqualTo(2);
   }
 
@@ -226,25 +255,27 @@ class GutenbergImportJobTest {
 
   private record Report(int created, int updated, int unchanged, int failed, int withdrawn) {}
 
-  private JobExecution runImport() throws Exception {
-    return jobs.startNextInstance(gutenbergImport);
+  private ImportRun runImport() throws InterruptedException {
+    return waiter.awaitEnd(imports.start().orElseThrow().id());
   }
 
-  private Report report(JobExecution run) {
-    return jdbc.sql(
-            """
-            SELECT new_books AS created, updated_books AS updated, unchanged_books AS unchanged,
-                failed_books AS failed, withdrawn_books AS withdrawn
-            FROM import_run WHERE id = ?
-            """)
-        .param(run.getJobInstance().getId())
-        .query(Report.class)
-        .single();
+  private static Report report(ImportRun run) {
+    return new Report(
+        run.newBooks(),
+        run.updatedBooks(),
+        run.unchangedBooks(),
+        run.failedBooks(),
+        run.withdrawnBooks());
   }
 
-  private @Nullable String dumpKey(JobExecution run) {
+  private static void assertFailure(ImportFailure failure, int bookId, String message) {
+    assertThat(failure.bookId()).isEqualTo(bookId);
+    assertThat(failure.message()).contains(message);
+  }
+
+  private @Nullable String dumpKey(ImportRun run) {
     return jdbc.sql("SELECT dump_key FROM import_run WHERE id = ?")
-        .param(run.getJobInstance().getId())
+        .param(run.id())
         .query(String.class)
         .optional()
         .orElse(null);

@@ -1,0 +1,20 @@
+info:
+  name: List imports
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/admin/imports?limit=20"
+  params:
+    - name: limit
+      value: "20"
+      type: query
+    - name: cursor
+      value: ""
+      type: query
+      disabled: true
+      description: The previous page's nextCursor.
+
+docs: |-
+  Import runs, newest first. Pass `nextCursor` from the response as `cursor` for the next page.

@@ -1,0 +1,5 @@
+description: The request conflicts with the current state of the resource.
+content:
+  application/problem+json:
+    schema:
+      $ref: ../schemas/common/Problem.yaml

@@ -8,7 +8,6 @@ import com.readalyse.gutenberg.ParseResult.Failure;
 import com.readalyse.gutenberg.ParseResult.ParseError;
 import com.readalyse.gutenberg.ParseResult.Success;
 import com.readalyse.ingestion.ImportRuns.ChunkResult;
-import com.readalyse.ingestion.ImportRuns.ImportFailure;
 import java.nio.ByteBuffer;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;

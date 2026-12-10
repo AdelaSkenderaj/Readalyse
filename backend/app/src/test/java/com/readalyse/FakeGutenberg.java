@@ -8,6 +8,7 @@ import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import org.springframework.beans.factory.DisposableBean;
@@ -56,6 +57,7 @@ public class FakeGutenberg implements DisposableBean {
     private final HttpServer server;
     private final AtomicInteger requests = new AtomicInteger();
     private final AtomicInteger failuresLeft = new AtomicInteger();
+    private volatile CountDownLatch paused = new CountDownLatch(0);
     private volatile byte[] dump = new byte[0];
     private volatile String etag = "";
 
@@ -75,11 +77,21 @@ public class FakeGutenberg implements DisposableBean {
       failuresLeft.set(count);
     }
 
+    /** Holds back every response until {@link #resume()}. */
+    public void pause() {
+      paused = new CountDownLatch(1);
+    }
+
+    public void resume() {
+      paused.countDown();
+    }
+
     public int requests() {
       return requests.get();
     }
 
     public void reset() {
+      resume();
       serve(new byte[0], "");
       failuresLeft.set(0);
       requests.set(0);
@@ -95,6 +107,11 @@ public class FakeGutenberg implements DisposableBean {
 
     private void handle(HttpExchange exchange) throws IOException {
       requests.incrementAndGet();
+      try {
+        paused.await();
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
       byte[] body = dump;
       if (failuresLeft.getAndDecrement() > 0) {
         exchange.sendResponseHeaders(503, -1);

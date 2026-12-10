@@ -1,0 +1,11 @@
+allOf:
+  - $ref: ImportRun.yaml
+  - type: object
+    required: [failures]
+    properties:
+      failures:
+        type: array
+        description: The records the run could not import, by book ID. At most 1,000 are kept per run.
+        maxItems: 1000
+        items:
+          $ref: ImportFailure.yaml

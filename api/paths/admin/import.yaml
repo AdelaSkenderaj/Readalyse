@@ -1,0 +1,21 @@
+get:
+  tags: [Admin]
+  operationId: getImport
+  summary: Get an import run and the records it could not import
+  parameters:
+    - name: importId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+  responses:
+    "200":
+      description: The import run.
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/admin/ImportRunDetails.yaml
+    "404":
+      $ref: ../../components/responses/NotFound.yaml

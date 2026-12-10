@@ -74,6 +74,11 @@
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-compress</artifactId>
         </dependency>
+        <!-- One import at a time, also when several instances share the database. -->
+        <dependency>
+            <groupId>net.javacrumbs.shedlock</groupId>
+            <artifactId>shedlock-provider-jdbc-template</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
@@ -100,6 +105,11 @@
             <artifactId>spring-modulith-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -107,12 +117,14 @@
             <resource>
                 <directory>src/main/resources</directory>
             </resource>
-            <!-- The API contract is served at /openapi.yaml for Swagger UI. -->
+            <!-- The API contract is served under /openapi/ for Swagger UI, which loads the files openapi.yaml refers to. -->
             <resource>
                 <directory>${project.basedir}/../../api</directory>
-                <targetPath>static</targetPath>
+                <targetPath>static/openapi</targetPath>
                 <includes>
                     <include>openapi.yaml</include>
+                    <include>paths/**/*.yaml</include>
+                    <include>components/**/*.yaml</include>
                 </includes>
             </resource>
         </resources>
@@ -148,6 +160,10 @@
                                 <!-- Stable output, so unchanged contracts do not force a recompile. -->
                                 <hideGenerationTimestamp>true</hideGenerationTimestamp>
                                 <useJackson3>true</useJackson3>
+                                <!-- JSpecify's @Nullable, as in the rest of the code; Spring's own is deprecated. -->
+                                <useJspecify>true</useJspecify>
+                                <!-- spring.jackson.default-property-inclusion decides which properties are written. -->
+                                <generateJsonIncludeAnnotations>false</generateJsonIncludeAnnotations>
                                 <interfaceOnly>true</interfaceOnly>
                                 <!-- No default method bodies: a controller that misses an operation fails to compile. -->
                                 <skipDefaultInterface>true</skipDefaultInterface>

@@ -54,13 +54,12 @@ class DownloadTasklet implements Tasklet {
   public RepeatStatus execute(StepContribution contribution, ChunkContext context)
       throws Exception {
     long runId = GutenbergImportJob.runId(context.getStepContext().getStepExecution());
-    runs.start(runId);
     Validators previous = runs.lastValidators();
     String key = "dumps/" + runId + "-rdf-files.tar.bz2";
     Download download = retry.execute(() -> gutenberg.downloadCatalog(key, previous));
     switch (download) {
       case NotModified() -> {
-        runs.completeUnchanged(runId, previous);
+        runs.recordUnchanged(runId, previous);
         contribution.setExitStatus(NOT_MODIFIED);
       }
       case Downloaded(_, Validators validators) -> {

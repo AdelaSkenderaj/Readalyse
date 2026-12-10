@@ -30,6 +30,7 @@
         <openapi-generator.version>7.28.0</openapi-generator.version>
         <swagger-ui.version>5.36.0</swagger-ui.version>
         <commons-compress.version>1.28.0</commons-compress.version>
+        <shedlock.version>7.12.0</shedlock.version>
         <!-- Only the app module is runnable; lets `mvnw -pl app -am spring-boot:run` skip the other modules. -->
         <spring-boot.run.skip>true</spring-boot.run.skip>
     </properties>
@@ -52,6 +53,11 @@
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-compress</artifactId>
                 <version>${commons-compress.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>net.javacrumbs.shedlock</groupId>
+                <artifactId>shedlock-provider-jdbc-template</artifactId>
+                <version>${shedlock.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

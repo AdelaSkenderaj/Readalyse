@@ -1,55 +1,43 @@
-openapi: 3.1.1
+openapi: 3.0.3
 info:
   title: Readalyse API
   version: 0.1.0
 servers:
   - url: /api/v1
 
-paths: {}
+tags:
+  - name: Admin
+    description: Running the application, starting with imports of Project Gutenberg's catalog.
+
+paths:
+  /admin/imports:
+    $ref: paths/admin/imports.yaml
+  /admin/imports/{importId}:
+    $ref: paths/admin/import.yaml
 
 components:
   schemas:
+    ImportStatus:
+      $ref: components/schemas/admin/ImportStatus.yaml
+    ImportRun:
+      $ref: components/schemas/admin/ImportRun.yaml
+    ImportFailure:
+      $ref: components/schemas/admin/ImportFailure.yaml
+    ImportRunDetails:
+      $ref: components/schemas/admin/ImportRunDetails.yaml
+    ImportRunPage:
+      $ref: components/schemas/admin/ImportRunPage.yaml
     Problem:
-      type: object
-      description: RFC 9457 problem details.
-      properties:
-        type:
-          type: string
-          format: uri
-          description: Stable URI that identifies the problem type.
-        title:
-          type: string
-        status:
-          type: integer
-        detail:
-          type: string
-        instance:
-          type: string
-          format: uri
-      additionalProperties: true
+      $ref: components/schemas/common/Problem.yaml
 
   responses:
     BadRequest:
-      description: The request is invalid (validation errors are listed in the problem details).
-      content:
-        application/problem+json:
-          schema:
-            $ref: "#/components/schemas/Problem"
+      $ref: components/responses/BadRequest.yaml
     Unauthorized:
-      description: Authentication is missing or invalid.
-      content:
-        application/problem+json:
-          schema:
-            $ref: "#/components/schemas/Problem"
+      $ref: components/responses/Unauthorized.yaml
     Forbidden:
-      description: The caller may not access this resource.
-      content:
-        application/problem+json:
-          schema:
-            $ref: "#/components/schemas/Problem"
+      $ref: components/responses/Forbidden.yaml
     NotFound:
-      description: The resource does not exist.
-      content:
-        application/problem+json:
-          schema:
-            $ref: "#/components/schemas/Problem"
+      $ref: components/responses/NotFound.yaml
+    Conflict:
+      $ref: components/responses/Conflict.yaml
