@@ -16,3 +16,12 @@ spring:
     problemdetails:
       enabled: true
 
+
+readalyse:
+  gutenberg:
+    base-url: ${GUTENBERG_BASE_URL:https://www.gutenberg.org}
+    min-request-interval: 2s
+    connect-timeout: 10s
+    read-timeout: 60s
+  storage:
+    root: ${STORAGE_ROOT:${user.home}/readalyse-data/storage}
