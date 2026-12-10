@@ -12,6 +12,7 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -34,8 +35,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class CatalogWriter {
 
   /** The files the app uses: EPUBs for the reader, plain text for analysis, covers. */
-  private static final Set<FileKind> STORED_FILES =
-      EnumSet.of(FileKind.EPUB_IMAGES, FileKind.EPUB_NOIMAGES, FileKind.TXT, FileKind.COVER);
+  public static final Set<FileKind> STORED_FILES =
+      Collections.unmodifiableSet(
+          EnumSet.of(FileKind.EPUB_IMAGES, FileKind.EPUB_NOIMAGES, FileKind.TXT, FileKind.COVER));
 
   private static final List<String> LINK_TABLES =
       List.of("book_language", "book_contribution", "book_subject", "book_bookshelf", "book_file");

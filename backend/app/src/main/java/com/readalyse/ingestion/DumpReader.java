@@ -1,5 +1,6 @@
 package com.readalyse.ingestion;
 
+import com.readalyse.catalog.CatalogWriter;
 import com.readalyse.gutenberg.GutenbergRdfParser;
 import com.readalyse.gutenberg.GutenbergRecord;
 import com.readalyse.gutenberg.ParseResult;
@@ -60,8 +61,12 @@ class DumpReader extends AbstractItemCountingItemStreamItemReader<DumpEntry> {
         return new DumpEntry(bookId, failure("larger than " + maxEntrySize + " bytes"));
       }
       ParseResult result = parser.parse(new UnclosableInputStream(archive));
-      if (result instanceof Success(GutenbergRecord book) && book.ebookId() != bookId) {
-        result = failure("the record describes book " + book.ebookId());
+      if (result instanceof Success(GutenbergRecord book)) {
+        result =
+            book.ebookId() == bookId
+                // A chunk can hold hundreds of audiobooks that list a thousand files each.
+                ? new Success(book.withFiles(CatalogWriter.STORED_FILES))
+                : failure("the record describes book " + book.ebookId());
       }
       return new DumpEntry(bookId, result);
     }

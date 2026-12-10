@@ -100,6 +100,23 @@ class GutenbergImportJobTest {
   }
 
   @Test
+  void ignoresChangesToFilesTheCatalogDoesNotStore() throws Exception {
+    String epub = file("1.epub3.images", "application/epub+zip", 100);
+    gutenberg.serve(
+        new TestDump().entry(1, withFiles(1, epub + file("1-0.mp3", "audio/mpeg", 100))).build(),
+        "\"v1\"");
+    runImport();
+
+    String audio = file("1-0.mp3", "audio/mpeg", 200) + file("1-1.mp3", "audio/mpeg", 300);
+    gutenberg.serve(new TestDump().entry(1, withFiles(1, epub + audio)).build(), "\"v2\"");
+    ImportRun run = runImport();
+
+    assertThat(report(run)).isEqualTo(new Report(0, 0, 1, 0, 0));
+    assertThat(jdbc.sql("SELECT url FROM book_file").query(String.class).list())
+        .containsExactly("https://www.gutenberg.org/ebooks/1.epub3.images");
+  }
+
+  @Test
   void withdrawsBooksMissingFromTheDumpAndRestoresThemWhenTheyReturn() throws Exception {
     gutenberg.serve(new TestDump().books(1, 25).build(), "\"v1\"");
     runImport();
@@ -266,6 +283,23 @@ class GutenbergImportJobTest {
         run.unchangedBooks(),
         run.failedBooks(),
         run.withdrawnBooks());
+  }
+
+  private static String withFiles(int bookId, String files) {
+    return TestDump.record(bookId, "Book " + bookId, bookId, 1800)
+        .replace("</pgterms:ebook>", files + "</pgterms:ebook>");
+  }
+
+  private static String file(String name, String mediaType, long size) {
+    return """
+        <dcterms:hasFormat>
+          <pgterms:file rdf:about="https://www.gutenberg.org/ebooks/%s">
+            <dcterms:extent>%d</dcterms:extent>
+            <dcterms:format><rdf:Description><rdf:value>%s</rdf:value></rdf:Description></dcterms:format>
+          </pgterms:file>
+        </dcterms:hasFormat>
+        """
+        .formatted(name, size, mediaType);
   }
 
   private static void assertFailure(ImportFailure failure, int bookId, String message) {

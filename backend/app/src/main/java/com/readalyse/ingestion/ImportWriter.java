@@ -125,7 +125,8 @@ class ImportWriter implements ItemWriter<DumpEntry> {
    * A record's toString lists every field, so the hash covers new fields too without changes here.
    * Should a JDK change that format, every book counts as changed once, which only makes one run
    * slower. Download counts change weekly for most books, so they are left out and updated on their
-   * own.
+   * own. Files the catalog does not store were already removed from the record, so changes to them
+   * don't count.
    */
   private long hash(GutenbergRecord book) {
     byte[] digest = sha256.digest(book.withDownloads(0).toString().getBytes(UTF_8));

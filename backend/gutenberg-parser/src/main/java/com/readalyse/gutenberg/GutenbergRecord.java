@@ -3,6 +3,7 @@ package com.readalyse.gutenberg;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -60,6 +61,31 @@ public record GutenbergRecord(
         bookshelves,
         contributions,
         files);
+  }
+
+  /** This record with only the files of the given kinds. */
+  public GutenbergRecord withFiles(Set<FileKind> kinds) {
+    List<BookFile> kept = files.stream().filter(file -> kinds.contains(file.kind())).toList();
+    if (kept.size() == files.size()) {
+      return this;
+    }
+    return new GutenbergRecord(
+        ebookId,
+        titles,
+        alternativeTitles,
+        type,
+        issued,
+        rights,
+        downloads,
+        descriptions,
+        summary,
+        credits,
+        readingEase,
+        languages,
+        subjects,
+        bookshelves,
+        contributions,
+        kept);
   }
 
   /**
