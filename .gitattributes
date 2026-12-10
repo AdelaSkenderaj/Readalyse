@@ -1,0 +1,2 @@
+# Test fixtures are byte-exact copies of external data: never convert their line endings.
+**/src/test/resources/fixtures/** -text

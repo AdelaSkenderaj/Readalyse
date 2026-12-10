@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rdf:RDF xml:base="http://www.gutenberg.org/"
+  xmlns:pgterms="http://www.gutenberg.org/2009/pgterms/"
+  xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+  xmlns:dcterms="http://purl.org/dc/terms/"
+  xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+  xmlns:cc="http://web.resource.org/cc/"
+  xmlns:dcam="http://purl.org/dc/dcam/"
+>
+  <pgterms:ebook rdf:about="ebooks/78027">
+    <dcterms:publisher>Project Gutenberg</dcterms:publisher>
+    <dcterms:license rdf:resource="license"/>
+    <dcterms:issued rdf:datatype="http://www.w3.org/2001/XMLSchema#date">2026-02-24</dcterms:issued>
+    <dcterms:rights>Public domain in the USA.</dcterms:rights>
+    <pgterms:downloads rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">47001</pgterms:downloads>
+    <dcterms:creator>
+      <pgterms:agent rdf:about="2009/agents/1340">
+        <pgterms:name>Theuriet, André</pgterms:name>
+        <pgterms:birthdate rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1833</pgterms:birthdate>
+        <pgterms:deathdate rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1907</pgterms:deathdate>
+        <pgterms:alias>Theuriet, Andre</pgterms:alias>
+        <pgterms:alias>Theuriet, Claude Adhémar André</pgterms:alias>
+        <pgterms:webpage rdf:resource="https://en.wikipedia.org/wiki/Andr%C3%A9_Theuriet"/>
+      </pgterms:agent>
+    </dcterms:creator>
+    <pgterms:marc010>27006007</pgterms:marc010>
+    <dcterms:title>Les enchantements de la forêt</dcterms:title>
+    <pgterms:marc260>  $aParis :$bHachette, $c1881.</pgterms:marc260>
+    <pgterms:marc508>Laurent Vogel, Robin Tremblay and the Online Distributed Proofreading Team at https://www.pgdp.net (This file was produced from images generously made available by the Bibliothèque nationale de France (BnF/Gallica))</pgterms:marc508>
+    <pgterms:marc520>"Les enchantements de la forêt" by André Theuriet is a children's novel written in the late 19th century. It traces a provincial boy whose imagination—fired by fairy tales and the allure of the woods—blends with everyday life to spark quests both comic and perilous. Guided and opposed in turn by a jovial ex-forester grandfather, a strict grandmother, and his impulsive friend Bigeard, the tale explores how wonder, temptation, and courage bloom at the forest’s edge.
+
+At the start of the novel, a seven-year-old narrator in Juvigny spends his days with his grandparents above a hatter’s shop, devouring fairy-tale chapbooks and becoming entranced after seeing The Sleeping Beauty performed by a traveling troupe. His kindly, outdoors-loving grandfather contrasts with his no-nonsense grandmother, and school under the harsh Sister Euloge introduces him to Claude Bigeard, a crafty classmate who becomes his confidant in dreams of a “Princesse Verte” hidden in the deep woods. After punishment and a failed lesson, the boys bolt from school, wander the fair, then decide to find the imagined princess in the “grand bois.” On the way they meet Césarin, a jovial vagabond flutist, raid cherries, and flee a guard before entering a majestic forest where dusk gathers. A childish “magic” attempt with stolen eggs fails, tempers flare, and hunger, pain, and darkness close in as the pair lose their way, frightened by the owl’s cry and the looming trees—setting the tone of enchantment shading into real peril. (This is an automatically generated summary.)</pgterms:marc520>
+    <pgterms:marc904>https://gallica.bnf.fr/ark:/12148/bpt6k6552752j</pgterms:marc904>
+    <pgterms:marc905>20241229084603theuriet</pgterms:marc905>
+    <pgterms:marc906>1881</pgterms:marc906>
+    <pgterms:marc907>FR</pgterms:marc907>
+    <dcterms:language>
+      <rdf:Description rdf:nodeID="N04fc30566c3843bb98df97fb38ccb401">
+        <rdf:value rdf:datatype="http://purl.org/dc/terms/RFC4646">fr</rdf:value>
+      </rdf:Description>
+    </dcterms:language>
+    <dcterms:subject>
+      <rdf:Description rdf:nodeID="N3cb1992664b64870b45aadf660eb1ac8">
+        <dcam:memberOf rdf:resource="http://purl.org/dc/terms/LCSH"/>
+        <rdf:value>Natural history -- Outdoor books</rdf:value>
+      </rdf:Description>
+    </dcterms:subject>
+    <dcterms:subject>
+      <rdf:Description rdf:nodeID="N07207a697a534e37b904e27eaa53824a">
+        <dcam:memberOf rdf:resource="http://purl.org/dc/terms/LCC"/>
+        <rdf:value>QH</rdf:value>
+      </rdf:Description>
+    </dcterms:subject>
+    <dcterms:type>
+      <rdf:Description rdf:nodeID="Nb166d40714a44c93a40e795b325b4d89">
+        <dcam:memberOf rdf:resource="http://purl.org/dc/terms/DCMIType"/>
+        <rdf:value>Text</rdf:value>
+      </rdf:Description>
+    </dcterms:type>
+    <dcterms:hasFormat>
+      <pgterms:file rdf:about="https://www.gutenberg.org/ebooks/78027.html.images">
+        <dcterms:isFormatOf rdf:resource="ebooks/78027"/>
+        <dcterms:extent rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">350469</dcterms:extent>
+        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-07-31T03:38:16.300860</dcterms:modified>
+        <dcterms:format>
+          <rdf:Description rdf:nodeID="N8de7c8939f63441c9960cf5b66dfbc42">
+            <dcam:memberOf rdf:resource="http://purl.org/dc/terms/IMT"/>
+            <rdf:value rdf:datatype="http://purl.org/dc/terms/IMT">text/html</rdf:value>
+          </rdf:Description>
+        </dcterms:format>
+      </pgterms:file>
+    </dcterms:hasFormat>
+    <dcterms:hasFormat>
+      <pgterms:file rdf:about="https://www.gutenberg.org/files/78027/78027-h/78027-h.htm">
+        <dcterms:isFormatOf rdf:resource="ebooks/78027"/>
+        <dcterms:extent rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">326515</dcterms:extent>
+        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-02-24T09:48:34</dcterms:modified>
+        <dcterms:format>
+          <rdf:Description rdf:nodeID="Nd8ca970c738e418b9c01831a063e40da">
+            <dcam:memberOf rdf:resource="http://purl.org/dc/terms/IMT"/>
+            <rdf:value rdf:datatype="http://purl.org/dc/terms/IMT">text/html</rdf:value>
+          </rdf:Description>
+        </dcterms:format>
+      </pgterms:file>
+    </dcterms:hasFormat>
+    <dcterms:hasFormat>
+      <pgterms:file rdf:about="https://www.gutenberg.org/ebooks/78027.epub3.images">
+        <dcterms:isFormatOf rdf:resource="ebooks/78027"/>
+        <dcterms:extent rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5380964</dcterms:extent>
+        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-07-31T03:38:22.222807</dcterms:modified>
+        <dcterms:format>
+          <rdf:Description rdf:nodeID="Nc31a1570aeca4ba78ce1a70e5c93212f">
+            <dcam:memberOf rdf:resource="http://purl.org/dc/terms/IMT"/>
+            <rdf:value rdf:datatype="http://purl.org/dc/terms/IMT">application/epub+zip</rdf:value>
+          </rdf:Description>
+        </dcterms:format>
+      </pgterms:file>
+    </dcterms:hasFormat>
+    <dcterms:hasFormat>
+      <pgterms:file rdf:about="https://www.gutenberg.org/ebooks/78027.epub.images">
+        <dcterms:isFormatOf rdf:resource="ebooks/78027"/>
+        <dcterms:extent rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5379834</dcterms:extent>
+        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-07-31T03:38:17.759813</dcterms:modified>
+        <dcterms:format>
+          <rdf:Description rdf:nodeID="N8276adee8bac44ce9ec3bcf296a987fe">
+            <dcam:memberOf rdf:resource="http://purl.org/dc/terms/IMT"/>
+            <rdf:value rdf:datatype="http://purl.org/dc/terms/IMT">application/epub+zip</rdf:value>
+          </rdf:Description>
+        </dcterms:format>
+      </pgterms:file>
+    </dcterms:hasFormat>
+    <dcterms:hasFormat>
+      <pgterms:file rdf:about="https://www.gutenberg.org/ebooks/78027.epub.noimages">
+        <dcterms:isFormatOf rdf:resource="ebooks/78027"/>
+        <dcterms:extent rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">354916</dcterms:extent>
+        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-07-31T03:38:16.914842</dcterms:modified>
+        <dcterms:format>
+          <rdf:Description rdf:nodeID="N41886b5c4efe4458bbbb9e250a999fc2">
+            <dcam:memberOf rdf:resource="http://purl.org/dc/terms/IMT"/>
+            <rdf:value rdf:datatype="http://purl.org/dc/terms/IMT">application/epub+zip</rdf:value>
+          </rdf:Description>
+        </dcterms:format>
+      </pgterms:file>
+    </dcterms:hasFormat>
+    <dcterms:hasFormat>
+      <pgterms:file rdf:about="https://www.gutenberg.org/ebooks/78027.kf8.images">
+        <dcterms:isFormatOf rdf:resource="ebooks/78027"/>
+        <dcterms:extent rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5919041</dcterms:extent>
+        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-07-31T03:38:25.564825</dcterms:modified>
+        <dcterms:format>
+          <rdf:Description rdf:nodeID="N147c337ea0da4f16acf6f9009cafb274">
+            <dcam:memberOf rdf:resource="http://purl.org/dc/terms/IMT"/>
+            <rdf:value rdf:datatype="http://purl.org/dc/terms/IMT">application/x-mobipocket-ebook</rdf:value>
+          </rdf:Description>
+        </dcterms:format>
+      </pgterms:file>
+    </dcterms:hasFormat>
+    <dcterms:hasFormat>
+      <pgterms:file rdf:about="https://www.gutenberg.org/ebooks/78027.kindle.images">
+        <dcterms:isFormatOf rdf:resource="ebooks/78027"/>
+        <dcterms:extent rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5888975</dcterms:extent>
+        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-07-31T03:38:21.489871</dcterms:modified>
+        <dcterms:format>
+          <rdf:Description rdf:nodeID="Nc2bdcd9010774536a51f3b73a780392d">
+            <dcam:memberOf rdf:resource="http://purl.org/dc/terms/IMT"/>
+            <rdf:value rdf:datatype="http://purl.org/dc/terms/IMT">application/x-mobipocket-ebook</rdf:value>
+          </rdf:Description>
+        </dcterms:format>
+      </pgterms:file>
+    </dcterms:hasFormat>
+    <dcterms:hasFormat>
+      <pgterms:file rdf:about="https://www.gutenberg.org/ebooks/78027.txt.utf-8">
+        <dcterms:isFormatOf rdf:resource="ebooks/78027"/>
+        <dcterms:extent rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">323069</dcterms:extent>
+        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-07-31T03:38:15.511835</dcterms:modified>
+        <dcterms:format>
+          <rdf:Description rdf:nodeID="Nf0ed4dda22ee43b4bb80a4c1141e38c0">
+            <dcam:memberOf rdf:resource="http://purl.org/dc/terms/IMT"/>
+            <rdf:value rdf:datatype="http://purl.org/dc/terms/IMT">text/plain; charset=utf-8</rdf:value>
+          </rdf:Description>
+        </dcterms:format>
+      </pgterms:file>
+    </dcterms:hasFormat>
+    <dcterms:hasFormat>
+      <pgterms:file rdf:about="https://www.gutenberg.org/files/78027/78027-0.txt">
+        <dcterms:isFormatOf rdf:resource="ebooks/78027"/>
+        <dcterms:extent rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">297691</dcterms:extent>
+        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-02-24T09:48:34</dcterms:modified>
+        <dcterms:format>
+          <rdf:Description rdf:nodeID="N67fa3dea5e4a4425a180b2e717ad604b">
+            <dcam:memberOf rdf:resource="http://purl.org/dc/terms/IMT"/>
+            <rdf:value rdf:datatype="http://purl.org/dc/terms/IMT">text/plain; charset=utf-8</rdf:value>
+          </rdf:Description>
+        </dcterms:format>
+      </pgterms:file>
+    </dcterms:hasFormat>
+    <dcterms:hasFormat>
+      <pgterms:file rdf:about="https://www.gutenberg.org/ebooks/78027.rdf">
+        <dcterms:isFormatOf rdf:resource="ebooks/78027"/>
+        <dcterms:extent rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">15569</dcterms:extent>
+        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-07-31T03:38:25.814776</dcterms:modified>
+        <dcterms:format>
+          <rdf:Description rdf:nodeID="N9ee7792f55ba4f70af3c1187a1829c92">
+            <dcam:memberOf rdf:resource="http://purl.org/dc/terms/IMT"/>
+            <rdf:value rdf:datatype="http://purl.org/dc/terms/IMT">application/rdf+xml</rdf:value>
+          </rdf:Description>
+        </dcterms:format>
+      </pgterms:file>
+    </dcterms:hasFormat>
+    <dcterms:hasFormat>
+      <pgterms:file rdf:about="https://www.gutenberg.org/cache/epub/78027/pg78027.cover.medium.jpg">
+        <dcterms:isFormatOf rdf:resource="ebooks/78027"/>
+        <dcterms:extent rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">25140</dcterms:extent>
+        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-07-31T03:38:17.149835</dcterms:modified>
+        <dcterms:format>
+          <rdf:Description rdf:nodeID="N15469cfb6fdc4aad8cc90440779208af">
+            <dcam:memberOf rdf:resource="http://purl.org/dc/terms/IMT"/>
+            <rdf:value rdf:datatype="http://purl.org/dc/terms/IMT">image/jpeg</rdf:value>
+          </rdf:Description>
+        </dcterms:format>
+      </pgterms:file>
+    </dcterms:hasFormat>
+    <dcterms:hasFormat>
+      <pgterms:file rdf:about="https://www.gutenberg.org/cache/epub/78027/pg78027.cover.small.jpg">
+        <dcterms:isFormatOf rdf:resource="ebooks/78027"/>
+        <dcterms:extent rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3658</dcterms:extent>
+        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-07-31T03:38:17.026843</dcterms:modified>
+        <dcterms:format>
+          <rdf:Description rdf:nodeID="N0e8514bf42dd4f069797e51d75a1bd50">
+            <dcam:memberOf rdf:resource="http://purl.org/dc/terms/IMT"/>
+            <rdf:value rdf:datatype="http://purl.org/dc/terms/IMT">image/jpeg</rdf:value>
+          </rdf:Description>
+        </dcterms:format>
+      </pgterms:file>
+    </dcterms:hasFormat>
+    <dcterms:hasFormat>
+      <pgterms:file rdf:about="https://www.gutenberg.org/cache/epub/78027/pg78027-h.zip">
+        <dcterms:isFormatOf rdf:resource="ebooks/78027"/>
+        <dcterms:extent rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5267608</dcterms:extent>
+        <dcterms:modified rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2026-07-31T03:38:16.435828</dcterms:modified>
+        <dcterms:format>
+          <rdf:Description rdf:nodeID="N023ebe38fc354ef99e30a784e689282d">
+            <dcam:memberOf rdf:resource="http://purl.org/dc/terms/IMT"/>
+            <rdf:value>application/octet-stream</rdf:value>
+          </rdf:Description>
+        </dcterms:format>
+        <dcterms:format>
+          <rdf:Description rdf:nodeID="N3def54319c904ca1bc4f9e1e7b8ef40c">
+            <dcam:memberOf rdf:resource="http://purl.org/dc/terms/IMT"/>
+            <rdf:value rdf:datatype="http://purl.org/dc/terms/IMT">application/zip</rdf:value>
+          </rdf:Description>
+        </dcterms:format>
+      </pgterms:file>
+    </dcterms:hasFormat>
+  </pgterms:ebook>
+  <cc:Work rdf:about="">
+    <cc:license rdf:resource="https://creativecommons.org/publicdomain/zero/1.0/"/>
+    <rdfs:comment>Archives containing the RDF files for *all* our books can be downloaded at
+            https://www.gutenberg.org/wiki/Gutenberg:Feeds#The_Complete_Project_Gutenberg_Catalog</rdfs:comment>
+  </cc:Work>
+  <rdf:Description rdf:about="https://en.wikipedia.org/wiki/Andr%C3%A9_Theuriet">
+    <dcterms:description>en.wikipedia</dcterms:description>
+  </rdf:Description>
+</rdf:RDF>
