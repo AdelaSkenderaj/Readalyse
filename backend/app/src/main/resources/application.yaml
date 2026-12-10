@@ -10,6 +10,8 @@ spring:
     password: ${DB_PASSWORD:readalyse}
     hikari:
       maximum-pool-size: 10
+      data-source-properties:
+        reWriteBatchedInserts: true
   mvc:
     problemdetails:
       enabled: true
