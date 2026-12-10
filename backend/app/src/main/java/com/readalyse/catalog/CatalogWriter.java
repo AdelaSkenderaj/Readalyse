@@ -5,6 +5,7 @@ import com.readalyse.gutenberg.GutenbergRecord.Agent;
 import com.readalyse.gutenberg.GutenbergRecord.BookFile;
 import com.readalyse.gutenberg.GutenbergRecord.Contribution;
 import com.readalyse.gutenberg.GutenbergRecord.FileKind;
+import com.readalyse.gutenberg.GutenbergRecord.ReadingEase;
 import com.readalyse.gutenberg.GutenbergRecord.Subject;
 import java.sql.Array;
 import java.sql.PreparedStatement;
@@ -49,8 +50,8 @@ public class CatalogWriter {
 
   /**
    * Inserts or updates the books and the contributors, subjects and bookshelves they refer to. A
-   * book's languages, contributions, subjects, bookshelves and files become exactly those of its
-   * record. Each book may appear only once.
+   * book's languages, contributions, subjects, bookshelves, files and Gutenberg's readability score
+   * become exactly those of its record. Each book may appear only once.
    */
   @Transactional
   public void upsert(List<GutenbergRecord> books) {
@@ -65,6 +66,10 @@ public class CatalogWriter {
     for (String table : LINK_TABLES) {
       jdbc.sql("DELETE FROM " + table + " WHERE book_id = ANY(?)").param(bookIds).update();
     }
+    jdbc.sql(
+            "DELETE FROM external_readability_score WHERE book_id = ANY(?) AND source = 'GUTENBERG'")
+        .param(bookIds)
+        .update();
     insertLinks(books, subjectIds, bookshelfIds);
   }
 
@@ -233,6 +238,7 @@ public class CatalogWriter {
     List<Object[]> subjects = new ArrayList<>();
     List<Object[]> bookshelves = new ArrayList<>();
     List<StoredFile> files = new ArrayList<>();
+    List<Object[]> readingEases = new ArrayList<>();
     for (GutenbergRecord book : books) {
       int bookId = book.ebookId();
       book.languages().forEach(language -> languages.add(new Object[] {bookId, language}));
@@ -250,6 +256,13 @@ public class CatalogWriter {
         if (STORED_FILES.contains(file.kind())) {
           files.add(new StoredFile(bookId, file));
         }
+      }
+      ReadingEase readingEase = book.readingEase();
+      if (readingEase != null) {
+        readingEases.add(
+            new Object[] {
+              bookId, readingEase.score(), readingEase.gradeBand(), readingEase.rawText()
+            });
       }
     }
     template.batchUpdate("INSERT INTO book_language (book_id, language) VALUES (?, ?)", languages);
@@ -272,6 +285,12 @@ public class CatalogWriter {
           statement.setLong(5, stored.file().size());
           statement.setObject(6, stored.file().modified());
         });
+    template.batchUpdate(
+        """
+        INSERT INTO external_readability_score (book_id, source, formula, value, band, raw_text)
+        VALUES (?, 'GUTENBERG', 'FLESCH_READING_EASE', ?, ?, ?)
+        """,
+        readingEases);
   }
 
   private record StoredFile(int bookId, BookFile file) {}

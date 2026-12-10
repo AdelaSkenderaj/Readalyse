@@ -51,8 +51,12 @@ public final class GutenbergRdfParser {
   private static final Set<String> TEXT_ELEMENTS =
       Set.of("value", "name", "alias", "birthdate", "deathdate", "extent", "modified");
 
+  /**
+   * Gutenberg's scores lie between 0 and 100. At most three digits before the point, so that no
+   * score parses to infinity.
+   */
   private static final Pattern READING_EASE =
-      Pattern.compile("Reading ease score: (-?\\d+(?:\\.\\d+)?) \\(([^)]+)\\)\\. [^.]+\\.");
+      Pattern.compile("Reading ease score: (-?\\d{1,3}(?:\\.\\d+)?) \\(([^)]+)\\)\\. [^.]+\\.");
 
   /**
    * A MARC subfield code left in a title (" : $b subtitle", "\n$b ...", " $v Volume 3"). It marks

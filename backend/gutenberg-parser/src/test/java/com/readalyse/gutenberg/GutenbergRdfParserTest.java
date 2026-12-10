@@ -306,6 +306,15 @@ class GutenbergRdfParserTest {
   }
 
   @Test
+  void rejectsReadingEaseScoresTooLargeForANumber() {
+    String score = "9".repeat(400);
+
+    assertThat(
+            GutenbergRdfParser.readingEase("Reading ease score: " + score + " (5th grade). Easy."))
+        .isNull();
+  }
+
+  @Test
   void keepsTheFirstOfRepeatedSummaries() {
     ParseResult result =
         parseRecord(

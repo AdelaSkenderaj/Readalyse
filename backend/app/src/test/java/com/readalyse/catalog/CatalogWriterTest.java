@@ -8,12 +8,14 @@ import com.readalyse.gutenberg.GutenbergRecord.Agent;
 import com.readalyse.gutenberg.GutenbergRecord.BookFile;
 import com.readalyse.gutenberg.GutenbergRecord.Contribution;
 import com.readalyse.gutenberg.GutenbergRecord.FileKind;
+import com.readalyse.gutenberg.GutenbergRecord.ReadingEase;
 import com.readalyse.gutenberg.GutenbergRecord.Subject;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -28,6 +30,11 @@ class CatalogWriterTest {
   private static final Agent BROCK = new Agent(9, "Brock, C. E.", List.of(), 1870, null, List.of());
   private static final Subject ENGLAND = new Subject("LCSH", "England -- Fiction");
   private static final Subject PR = new Subject("LCC", "PR");
+  private static final ReadingEase READING_EASE =
+      new ReadingEase(
+          69.2,
+          "8th & 9th grade",
+          "Reading ease score: 69.2 (8th & 9th grade). Neither easy nor difficult to read.");
 
   @Autowired CatalogWriter catalog;
   @Autowired JdbcClient jdbc;
@@ -49,7 +56,8 @@ class CatalogWriterTest {
                     file("1342.txt.utf-8", FileKind.TXT, "utf-8"),
                     file("pg1342.cover.small.jpg", FileKind.COVER, null),
                     file("1342.html.images", FileKind.HTML, null),
-                    file("1342.kindle.images", FileKind.OTHER, null)))));
+                    file("1342.kindle.images", FileKind.OTHER, null)),
+                READING_EASE)));
 
     assertThat(
             jdbc.sql(
@@ -97,6 +105,9 @@ class CatalogWriterTest {
             "COVER pg1342.cover.small.jpg -",
             "EPUB_IMAGES 1342.epub3.images -",
             "TXT 1342.txt.utf-8 utf-8");
+    assertThat(readabilityScores(1342))
+        .containsExactly(
+            "GUTENBERG FLESCH_READING_EASE 69.2 8th & 9th grade " + READING_EASE.rawText());
   }
 
   @Test
@@ -111,7 +122,8 @@ class CatalogWriterTest {
                 List.of(ENGLAND, PR),
                 List.of("Category: Novels"),
                 List.of("en"),
-                List.of(file("1342.txt.utf-8", FileKind.TXT, "utf-8")))));
+                List.of(file("1342.txt.utf-8", FileKind.TXT, "utf-8")),
+                READING_EASE)));
 
     catalog.upsert(
         List.of(
@@ -123,7 +135,8 @@ class CatalogWriterTest {
                 List.of(PR),
                 List.of(),
                 List.of("en", "fr"),
-                List.of(file("1342.epub.noimages", FileKind.EPUB_NOIMAGES, null)))));
+                List.of(file("1342.epub.noimages", FileKind.EPUB_NOIMAGES, null)),
+                null)));
 
     assertThat(jdbc.sql("SELECT title FROM book WHERE id = 1342").query(String.class).single())
         .isEqualTo("Pride and Prejudice, revised");
@@ -132,6 +145,7 @@ class CatalogWriterTest {
     assertThat(bookshelves(1342)).isEmpty();
     assertThat(languages(1342)).containsExactly("en", "fr");
     assertThat(files(1342)).containsExactly("EPUB_NOIMAGES 1342.epub.noimages -");
+    assertThat(readabilityScores(1342)).isEmpty();
   }
 
   @Test
@@ -210,7 +224,8 @@ class CatalogWriterTest {
         List.of(subject),
         List.of(bookshelf),
         List.of("en"),
-        List.of());
+        List.of(),
+        null);
   }
 
   private static GutenbergRecord book(
@@ -221,7 +236,8 @@ class CatalogWriterTest {
       List<Subject> subjects,
       List<String> bookshelves,
       List<String> languages,
-      List<BookFile> files) {
+      List<BookFile> files,
+      @Nullable ReadingEase readingEase) {
     return new GutenbergRecord(
         id,
         titles,
@@ -233,7 +249,7 @@ class CatalogWriterTest {
         List.of("A note"),
         "A summary",
         "Some credits",
-        null,
+        readingEase,
         languages,
         subjects,
         bookshelves,
@@ -304,6 +320,17 @@ class CatalogWriterTest {
         .list();
   }
 
+  private List<String> readabilityScores(int bookId) {
+    return jdbc.sql(
+            """
+            SELECT concat_ws(' ', source, formula, value, band, raw_text)
+            FROM external_readability_score WHERE book_id = ?
+            """)
+        .param(bookId)
+        .query(String.class)
+        .list();
+  }
+
   private int count(String table) {
     return jdbc.sql("SELECT count(*) FROM " + table).query(Integer.class).single();
   }
@@ -321,7 +348,8 @@ class CatalogWriterTest {
             "book_subject",
             "bookshelf",
             "book_bookshelf",
-            "book_file")) {
+            "book_file",
+            "external_readability_score")) {
       rows.addAll(
           jdbc.sql("SELECT '" + table + " ' || t::text FROM " + table + " t ORDER BY 1")
               .query(String.class)
