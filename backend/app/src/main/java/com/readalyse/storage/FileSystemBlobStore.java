@@ -39,6 +39,11 @@ class FileSystemBlobStore implements BlobStore {
     return Files.newInputStream(path(key));
   }
 
+  @Override
+  public void delete(String key) throws IOException {
+    Files.deleteIfExists(path(key));
+  }
+
   private Path path(String key) {
     Path path = root.resolve(key).normalize();
     if (!path.startsWith(root) || path.equals(root)) {

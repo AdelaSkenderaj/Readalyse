@@ -55,10 +55,17 @@ public final class GutenbergRdfParser {
       Pattern.compile("Reading ease score: (-?\\d+(?:\\.\\d+)?) \\(([^)]+)\\)\\. [^.]+\\.");
 
   /**
-   * A MARC subfield code left in a title (" : $b subtitle", "\n$b ...", " $v Volume 3"), with the
-   * ISBD punctuation in front of it. It marks where the next part of the title starts.
+   * A MARC subfield code left in a title (" : $b subtitle", "\n$b ...", " $v Volume 3"). It marks
+   * where the next part of the title starts. The ISBD punctuation in front of it is removed in
+   * code: a pattern that also matched the spaces around that punctuation backtracks in cubic time
+   * on long runs of spaces.
    */
-  private static final Pattern MARC_SUBFIELD = Pattern.compile("\\s*[:;/=]?\\s*\\$[a-z]\\s+");
+  private static final Pattern MARC_SUBFIELD = Pattern.compile("\\$[a-z]\\s+");
+
+  private static final String GUTENBERG_SITE = "https://www.gutenberg.org/";
+
+  /** ISBD punctuation that ends a title part in front of a subfield code. */
+  private static final String ISBD_PUNCTUATION = ":;/=";
 
   private final XMLInputFactory factory = XMLInputFactory.newDefaultFactory();
 
@@ -92,15 +99,54 @@ public final class GutenbergRdfParser {
 
   /** Puts each part of a title on its own line: the main title first, then the subtitle. */
   private static String title(String text) {
-    String joined = MARC_SUBFIELD.matcher(text).replaceAll("\n");
-    StringBuilder title = new StringBuilder(joined.length());
-    for (String line : joined.split("\n")) {
+    StringBuilder title = new StringBuilder(text.length());
+    Matcher subfield = MARC_SUBFIELD.matcher(text);
+    int start = 0;
+    while (subfield.find()) {
+      String part = text.substring(start, subfield.start()).strip();
+      if (!part.isEmpty() && ISBD_PUNCTUATION.indexOf(part.charAt(part.length() - 1)) >= 0) {
+        part = part.substring(0, part.length() - 1);
+      }
+      appendLines(title, part);
+      start = subfield.end();
+    }
+    appendLines(title, text.substring(start));
+    return title.toString();
+  }
+
+  private static void appendLines(StringBuilder title, String text) {
+    for (String line : text.split("\n")) {
       String part = line.strip();
       if (!part.isEmpty()) {
         title.append(title.isEmpty() ? "" : "\n").append(part);
       }
     }
-    return title.toString();
+  }
+
+  /**
+   * Links are shown to readers: other schemes (javascript:, file:) could run code or open files.
+   */
+  private static boolean isWebUrl(String url) {
+    return url.regionMatches(true, 0, "https://", 0, 8)
+        || url.regionMatches(true, 0, "http://", 0, 7);
+  }
+
+  /**
+   * Whether the URL starts with a scheme: a letter, then letters, digits, "+", "-" or ".", then
+   * ":".
+   */
+  private static boolean hasScheme(String url) {
+    int colon = url.indexOf(':');
+    if (colon <= 0 || !Character.isLetter(url.charAt(0))) {
+      return false;
+    }
+    for (int i = 1; i < colon; i++) {
+      char c = url.charAt(i);
+      if (!Character.isLetterOrDigit(c) && c != '+' && c != '-' && c != '.') {
+        return false;
+      }
+    }
+    return true;
   }
 
   private static FileKind fileKind(String url, String mediaType) {
@@ -292,7 +338,7 @@ public final class GutenbergRdfParser {
               all(values, "alias"),
               parse(field, first(values, "birthdate"), Integer::valueOf),
               parse(field, first(values, "deathdate"), Integer::valueOf),
-              all(values, "webpage")));
+              webUrls(field, all(values, "webpage"))));
       agentRoles.add(new AgentRole(role, agentId));
     }
 
@@ -316,6 +362,10 @@ public final class GutenbergRdfParser {
       List<String> formats = all(values, "value");
       if (url == null || formats.isEmpty()) {
         errors.add(new ParseError("dcterms:hasFormat", "file without URL or format"));
+        return;
+      }
+      if (!isWebUrl(url)) {
+        errors.add(new ParseError("dcterms:hasFormat", "not a web URL: " + url));
         return;
       }
       String format = format(formats);
@@ -434,6 +484,20 @@ public final class GutenbergRdfParser {
         errors.add(new ParseError(field, "invalid value: " + text));
         return null;
       }
+    }
+
+    /** Gutenberg's own pages are given relative to its site, the document's xml:base. */
+    private List<String> webUrls(String field, List<String> urls) {
+      List<String> webUrls = new ArrayList<>(urls.size());
+      for (String url : urls) {
+        String absolute = hasScheme(url) ? url : GUTENBERG_SITE + url;
+        if (isWebUrl(absolute)) {
+          webUrls.add(absolute);
+        } else {
+          errors.add(new ParseError(field, "not a web URL: " + url));
+        }
+      }
+      return List.copyOf(webUrls);
     }
 
     private static @Nullable String first(Map<String, List<String>> values, String name) {

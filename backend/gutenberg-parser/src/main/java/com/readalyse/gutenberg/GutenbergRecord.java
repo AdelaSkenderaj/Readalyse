@@ -41,6 +41,27 @@ public record GutenbergRecord(
     List<Contribution> contributions,
     List<BookFile> files) {
 
+  /** This record with another download count. */
+  public GutenbergRecord withDownloads(int downloads) {
+    return new GutenbergRecord(
+        ebookId,
+        titles,
+        alternativeTitles,
+        type,
+        issued,
+        rights,
+        downloads,
+        descriptions,
+        summary,
+        credits,
+        readingEase,
+        languages,
+        subjects,
+        bookshelves,
+        contributions,
+        files);
+  }
+
   /**
    * A subject heading or classification.
    *

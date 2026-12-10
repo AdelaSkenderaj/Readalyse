@@ -2,7 +2,7 @@ package com.readalyse.catalog;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.readalyse.PostgresContainerConfig;
+import com.readalyse.IntegrationTest;
 import com.readalyse.gutenberg.GutenbergRecord;
 import com.readalyse.gutenberg.GutenbergRecord.Agent;
 import com.readalyse.gutenberg.GutenbergRecord.BookFile;
@@ -16,13 +16,10 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest
-@Import(PostgresContainerConfig.class)
+@IntegrationTest
 @Transactional
 class CatalogWriterTest {
 

@@ -68,6 +68,47 @@ public class CatalogWriter {
     insertLinks(books, subjectIds, bookshelfIds);
   }
 
+  /** Sets the download counts of existing books; books whose count is unchanged are not touched. */
+  @Transactional
+  public void updateDownloads(Map<Integer, Integer> downloadsByBook) {
+    if (downloadsByBook.isEmpty()) {
+      return;
+    }
+    int[] bookIds = new int[downloadsByBook.size()];
+    int[] downloads = new int[downloadsByBook.size()];
+    int i = 0;
+    for (Map.Entry<Integer, Integer> entry : downloadsByBook.entrySet()) {
+      bookIds[i] = entry.getKey();
+      downloads[i++] = entry.getValue();
+    }
+    jdbc.sql(
+            """
+            UPDATE book SET downloads = new.downloads
+            FROM unnest(?::int[], ?::int[]) AS new (id, downloads)
+            WHERE book.id = new.id AND book.downloads <> new.downloads
+            """)
+        .params(bookIds, downloads)
+        .update();
+  }
+
+  /**
+   * Marks the given books as withdrawn from Gutenberg's catalog, and any other withdrawn book as
+   * available again.
+   *
+   * @return the number of books withdrawn now
+   */
+  @Transactional
+  public int setWithdrawn(int[] bookIds) {
+    int withdrawn =
+        jdbc.sql("UPDATE book SET withdrawn_at = now() WHERE id = ANY(?) AND withdrawn_at IS NULL")
+            .param(bookIds)
+            .update();
+    jdbc.sql("UPDATE book SET withdrawn_at = NULL WHERE withdrawn_at IS NOT NULL AND id <> ALL(?)")
+        .param(bookIds)
+        .update();
+    return withdrawn;
+  }
+
   private void upsertBooks(List<GutenbergRecord> books) {
     batch(
         """

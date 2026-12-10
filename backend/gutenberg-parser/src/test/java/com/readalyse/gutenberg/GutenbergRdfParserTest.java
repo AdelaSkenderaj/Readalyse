@@ -5,6 +5,7 @@ import static java.util.stream.Collectors.counting;
 import static java.util.stream.Collectors.groupingBy;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import com.readalyse.gutenberg.GutenbergRecord.Agent;
 import com.readalyse.gutenberg.GutenbergRecord.BookFile;
@@ -21,6 +22,7 @@ import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -216,6 +218,53 @@ class GutenbergRdfParserTest {
         .containsExactly("\"Hauska tutustua!\"\nViisunikkarin elämyksiä Lännen kultamaassa");
     assertThat(parseFixture("pg70850.rdf").titles().getFirst())
         .startsWith("Ptolemy's Tetrabiblos\nor Quadripartite, being four books");
+  }
+
+  @Test
+  void splitsTitlesInLinearTime() {
+    String spaces = " ".repeat(100_000);
+    String title = "a" + spaces + "b : $b c" + spaces + "d";
+
+    ParseResult result =
+        assertTimeoutPreemptively(
+            Duration.ofSeconds(5),
+            () -> parseRecord("<dcterms:title>" + title + "</dcterms:title>"));
+
+    assertThat(record(result).titles()).containsExactly("a" + spaces + "b\nc" + spaces + "d");
+  }
+
+  @Test
+  void resolvesGutenbergsOwnPagesAgainstItsSite() {
+    Agent agent = parseFixture("pg30254.rdf").contributions().getFirst().agent();
+
+    assertThat(agent.webpages()).contains("https://www.gutenberg.org/ebooks/author/49");
+  }
+
+  @Test
+  void rejectsLinksThatAreNotWebUrls() {
+    ParseResult result =
+        parseRecord(
+            """
+            <dcterms:creator>
+              <pgterms:agent rdf:about="2009/agents/1">
+                <pgterms:name>Someone</pgterms:name>
+                <pgterms:webpage rdf:resource="javascript:alert(1)"/>
+              </pgterms:agent>
+            </dcterms:creator>
+            <dcterms:hasFormat>
+              <pgterms:file rdf:about="file:///etc/passwd">
+                <dcterms:format><rdf:Description><rdf:value>text/plain</rdf:value></rdf:Description></dcterms:format>
+              </pgterms:file>
+            </dcterms:hasFormat>
+            """);
+
+    assertThat(result)
+        .isInstanceOfSatisfying(
+            Failure.class,
+            failure ->
+                assertThat(failure.errors())
+                    .extracting(ParseError::field)
+                    .containsExactly("dcterms:creator", "dcterms:hasFormat"));
   }
 
   @Test

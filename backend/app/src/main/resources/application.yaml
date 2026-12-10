@@ -15,7 +15,10 @@ spring:
   mvc:
     problemdetails:
       enabled: true
-
+  batch:
+    job:
+      # Jobs are started by the application, never at startup.
+      enabled: false
 
 readalyse:
   gutenberg:
@@ -23,5 +26,11 @@ readalyse:
     min-request-interval: 2s
     connect-timeout: 10s
     read-timeout: 60s
+  import:
+    chunk-size: 500
+    max-entry-size: 8MB
+    kept-dumps: 4
+    download-attempts: 3
+    retry-delay: 1m
   storage:
     root: ${STORAGE_ROOT:${user.home}/readalyse-data/storage}

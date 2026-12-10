@@ -46,6 +46,11 @@ class GutenbergClientTest {
         public InputStream read(String key) {
           return new ByteArrayInputStream(stored.get(key));
         }
+
+        @Override
+        public void delete(String key) {
+          stored.remove(key);
+        }
       };
   private volatile HttpHandler catalog = exchange -> respond(exchange, 500, new byte[0]);
   private HttpServer gutenberg;

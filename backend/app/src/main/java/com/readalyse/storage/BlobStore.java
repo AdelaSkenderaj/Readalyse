@@ -16,4 +16,7 @@ public interface BlobStore {
 
   /** Opens the content stored under the key. The stream is not buffered. */
   InputStream read(String key) throws IOException;
+
+  /** Removes the content stored under the key, if there is any. */
+  void delete(String key) throws IOException;
 }
